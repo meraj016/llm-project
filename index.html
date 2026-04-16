@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Chatbot</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .header {
+      padding: 15px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      background: #020617;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message {
+      margin: 8px 0;
+      padding: 12px 15px;
+      border-radius: 12px;
+      max-width: 65%;
+      line-height: 1.4;
+    }
+
+    .user {
+      background: #2563eb;
+      align-self: flex-end;
+    }
+
+    .bot {
+      background: #1e293b;
+      align-self: flex-start;
+    }
+
+    .input-box {
+      display: flex;
+      padding: 10px;
+      background: #020617;
+      border-top: 1px solid #1e293b;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+    }
+
+    button {
+      margin-left: 10px;
+      padding: 12px 18px;
+      background: #22c55e;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #16a34a;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ✅ MISSING HTML ADDED -->
+  <div class="header">🤖 AI Chatbot</div>
+
+  <div class="chat-box" id="chatBox"></div>
+
+  <div class="input-box">
+    <input id="message" placeholder="Type your message..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const input = document.getElementById("message");
+
+    let chat = [];
+    let isLoading = false;
+
+    function addMessage(text, type) {
+      const div = document.createElement("div");
+      div.className = "message " + type;
+      div.innerText = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function setLoading(state) {
+      isLoading = state;
+      input.disabled = state;
+    }
+
+    async function sendMessage() {
+      if (isLoading) return;
+
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage(text, "user");
+      input.value = "";
+
+      chat.push({ role: "user", text: text });
+
+      setLoading(true);
+      addMessage("Typing...", "bot");
+
+      try {
+        const res = await fetch("http://localhost:8000/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            messages: chat.map(m => ({
+              role: m.role,
+              content: m.text
+            }))
+          })
+        });
+
+        const data = await res.json();
+
+        // remove typing
+        chatBox.removeChild(chatBox.lastChild);
+
+        const botReply = data.response || "No response from AI";
+
+        addMessage(botReply, "bot");
+
+        chat.push({ role: "assistant", text: botReply });
+
+      } catch (err) {
+        console.error(err);
+
+        chatBox.removeChild(chatBox.lastChild);
+
+        addMessage("Server error ❌ Please try again", "bot");
+      }
+
+      setLoading(false);
+      input.focus();
+    }
+
+    input.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") sendMessage();
+    });
+
+  </script>
+<script>
+function typeMessage(text) {
+  const div = document.createElement("div");
+  div.className = "message bot";
+  chatBox.appendChild(div);
+
+  let i = 0;
+
+  function typing() {
+    if (i < text.length) {
+      div.innerText += text.charAt(i);
+      i++;
+      chatBox.scrollTop = chatBox.scrollHeight;
+      setTimeout(typing, 20); // speed (lower = faster)
+    }
+  }
+
+  typing();
+}
+</script>
+</body>
+</html> 

@@ -1,0 +1,70 @@
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: #0f172a;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.chat-box {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.user {
+  align-self: flex-end;
+  background: #2563eb;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 15px;
+  margin: 8px;
+  max-width: 60%;
+}
+
+.bot {
+  align-self: flex-start;
+  background: #1e293b;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 15px;
+  margin: 8px;
+  max-width: 60%;
+}
+
+.input-box {
+  display: flex;
+  padding: 15px;
+  background: #020617;
+  border-top: 1px solid #1e293b;
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+}
+
+button {
+  margin-left: 10px;
+  padding: 12px 20px;
+  background: #22c55e;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #16a34a;
+}
